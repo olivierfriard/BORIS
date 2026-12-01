@@ -6,6 +6,7 @@ pytest -s -vv test_project_functions.py
 """
 
 import pytest
+import gzip
 import os
 import sys
 import json
@@ -17,6 +18,51 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from boris import project_functions
 from boris import config
+
+
+@pytest.mark.parametrize("suffix", [".boris", ".boris.gz"])
+def test_write_project_replaces_complete_document(tmp_path, suffix):
+    directory = tmp_path / "saved"
+    directory.mkdir()
+    filename = directory / ("project" + suffix)
+    project_functions.write_project_json(str(filename), {"name": "first"}, None)
+    project_functions.write_project_json(str(filename), {"name": "Mélodie", "time": Decimal("12.375")}, 2)
+    raw = filename.read_bytes()
+    text = gzip.decompress(raw).decode("utf-8") if suffix.endswith(".gz") else raw.decode("utf-8")
+    assert json.loads(text) == {"name": "Mélodie", "time": 12.375}
+    assert list(directory.iterdir()) == [filename]
+
+
+@pytest.mark.parametrize("suffix", [".boris", ".boris.gz"])
+@pytest.mark.parametrize("failure", ["partial_write", "interrupted", "commit"])
+def test_unsuccessful_project_write_preserves_previous_file(tmp_path, monkeypatch, suffix, failure):
+    directory = tmp_path / "saved"
+    directory.mkdir()
+    filename = directory / ("project" + suffix)
+    project_functions.write_project_json(str(filename), {"name": "first"}, None)
+    previous = filename.read_bytes()
+
+    class FailedSave(project_functions.QSaveFile):
+        def write(self, data):
+            if failure == "commit":
+                return super().write(data)
+            assert super().write(data[:4]) == 4
+            if failure == "interrupted":
+                raise KeyboardInterrupt
+            return 4
+
+        def commit(self):
+            assert failure == "commit"
+            return False
+
+    with monkeypatch.context() as m:
+        m.setattr(project_functions, "QSaveFile", FailedSave)
+        with pytest.raises(KeyboardInterrupt if failure == "interrupted" else OSError):
+            project_functions.write_project_json(str(filename), {"name": "second"}, None)
+    assert filename.read_bytes() == previous
+    assert list(directory.iterdir()) == [filename]
+    project_functions.write_project_json(str(filename), {"name": "second"}, None)
+    assert filename.read_bytes() != previous
 
 
 class Test_behavior_category(object):

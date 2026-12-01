@@ -30,7 +30,7 @@ from shutil import copyfile
 import numpy as np
 import pandas as pd
 import tablib
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QFileDevice, QIODevice, QSaveFile, Qt
 from PySide6.QtWidgets import QAbstractItemView, QMessageBox, QTableWidgetItem
 
 from . import config as cfg
@@ -1332,6 +1332,21 @@ def extract_observed_subjects(pj: dict, selected_observations: list) -> list:
 
     # remove duplicate
     return list(set(observed_subjects))
+
+
+def write_project_json(project_file_name: str, project: dict, indentation: int | None) -> None:
+    """Replace the previous project only after its complete contents have been written."""
+    contents = json.dumps(project, default=util.decimal_default, indent=indentation).encode("utf-8")
+    if project_file_name.endswith(".boris.gz"):
+        contents = gzip.compress(contents, compresslevel=9)
+
+    output = QSaveFile(project_file_name)
+    if not output.open(QIODevice.OpenModeFlag.WriteOnly):
+        if output.error() == QFileDevice.FileError.PermissionsError:
+            raise PermissionError(output.errorString())
+        raise OSError(output.errorString())
+    if output.write(contents) != len(contents) or not output.commit():
+        raise OSError(output.errorString())
 
 
 def open_project_json(project_file_name: str) -> tuple:
