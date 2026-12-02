@@ -28,7 +28,6 @@ os.environ["PATH"] = str(Path(__file__).parent / "misc") + os.pathsep + os.envir
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), ".")))
 
 import datetime
-import gzip
 import json
 import locale
 import logging
@@ -3282,43 +3281,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.save_project_json_started = True
 
-        # check if project contains IMAGES observations
-        flag_images_obs = False
-        for obs_id in self.pj[cfg.OBSERVATIONS]:
-            if self.pj[cfg.OBSERVATIONS][obs_id][cfg.TYPE] == cfg.IMAGES:
-                flag_images_obs = True
-                break
-
-        if flag_images_obs:
-            self.pj[cfg.PROJECT_VERSION] = ".".join((str(x) for x in cfg.IMAGES_OBS_PROJECT_MIN_VERSION))
-        else:
-            self.pj[cfg.PROJECT_VERSION] = cfg.project_format_version
-
-        # project file indentation
-        file_indentation = self.config_param.get(cfg.PROJECT_FILE_INDENTATION, cfg.PROJECT_FILE_INDENTATION_DEFAULT_VALUE)
         try:
-            if project_file_name.endswith(".boris.gz"):
-                with gzip.open(project_file_name, mode="wt", encoding="utf-8") as f_out:
-                    f_out.write(
-                        json.dumps(
-                            self.pj,
-                            default=util.decimal_default,
-                            indent=file_indentation,
-                        )
-                    )
-            else:  # .boris and other extensions
-                with open(project_file_name, "w") as f_out:
-                    f_out.write(
-                        json.dumps(
-                            self.pj,
-                            default=util.decimal_default,
-                            indent=file_indentation,
-                        )
-                    )
+            # check if project contains IMAGES observations
+            flag_images_obs = False
+            for obs_id in self.pj[cfg.OBSERVATIONS]:
+                if self.pj[cfg.OBSERVATIONS][obs_id][cfg.TYPE] == cfg.IMAGES:
+                    flag_images_obs = True
+                    break
+
+            if flag_images_obs:
+                self.pj[cfg.PROJECT_VERSION] = ".".join((str(x) for x in cfg.IMAGES_OBS_PROJECT_MIN_VERSION))
+            else:
+                self.pj[cfg.PROJECT_VERSION] = cfg.project_format_version
+
+            # project file indentation
+            file_indentation = self.config_param.get(cfg.PROJECT_FILE_INDENTATION, cfg.PROJECT_FILE_INDENTATION_DEFAULT_VALUE)
+            project_functions.write_project_json(project_file_name, self.pj, file_indentation)
 
             self.projectChanged = False
             menu_options.update_windows_title(self)
-            self.save_project_json_started = False
 
             logger.debug("end save_project_json function")
             return 0
@@ -3331,20 +3312,20 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 QMessageBox.StandardButton.Ok,
                 QMessageBox.StandardButton.NoButton,
             )
-            self.save_project_json_started = False
             return 1
 
         except OSError:
             _, value, _ = sys.exc_info()
             QMessageBox.critical(None, cfg.programName, f"Error saving the project file: {value}", QMessageBox.StandardButton.Ok)
-            self.save_project_json_started = False
             return 4
 
         except Exception:
             _, value, _ = sys.exc_info()
             QMessageBox.critical(None, cfg.programName, f"Error saving the project file: {value}", QMessageBox.StandardButton.Ok)
-            self.save_project_json_started = False
             return 2
+
+        finally:
+            self.save_project_json_started = False
 
     def save_project_as_activated(self):
         """
