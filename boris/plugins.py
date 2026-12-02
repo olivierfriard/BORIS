@@ -271,7 +271,6 @@ def _plugin_source_dir_candidates(root_dir: str | Path) -> list[Path]:
         root_dir,
         root_dir / "plugins",
         root_dir / "analysis_plugins",
-        root_dir / "boris" / "analysis_plugins",
     ]
 
     seen: set[Path] = set()

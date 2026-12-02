@@ -131,6 +131,18 @@ class TestOfficialPluginDirectories:
         assert plugins.get_official_plugins_dir({}) is None
         assert plugins.get_official_plugin_files({}) == []
 
+    def test_external_repository_does_not_use_bundled_boris_plugin_directory(self, tmp_path):
+        legacy_plugins_dir = tmp_path / "BORIS_plugins" / "boris" / "analysis_plugins"
+        legacy_plugins_dir.mkdir(parents=True)
+        (legacy_plugins_dir / "example.py").write_text(
+            '__plugin_name__ = "Example plugin"\n'
+            "def run():\n"
+            "    return None\n",
+            encoding="utf-8",
+        )
+
+        assert plugins.get_plugin_dir_from_repository(tmp_path / "BORIS_plugins") is None
+
     def test_official_plugins_dir_does_not_autodiscover_default_repository(self, monkeypatch, tmp_path):
         plugins_dir = tmp_path / "BORIS_plugins" / "plugins"
         plugins_dir.mkdir(parents=True)
