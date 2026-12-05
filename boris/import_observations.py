@@ -191,13 +191,19 @@ def load_observations_from_spreadsheet(self, project_file_path: str):
             return 1
     event: dict = {}
     events: list = []
+    observation = self.pj[cfg.OBSERVATIONS][self.observationId]
+    has_frame_index = cfg.FRAME_INDEX in cfg.PJ_EVENTS_FIELDS[observation[cfg.TYPE]]
     for _, row in df.iterrows():
         for label in expected_labels:
             event[label] = row[label.upper()] if str(row[label.upper()]) != "nan" else ""
-        events.append([event["time"], event["subject"], event["code"], event["modifier"], event["comment"]])
+        fields = [event["time"], event["subject"], event["code"], event["modifier"], event["comment"]]
+        if has_frame_index:
+            frame_index = row.get(cfg.FRAME_INDEX.upper())
+            fields.append(cfg.NA if pd.isna(frame_index) else frame_index)
+        events.append(fields)
 
     if events:
-        self.pj[cfg.OBSERVATIONS][self.observationId]["events"].extend(events)
+        observation[cfg.EVENTS].extend(events)
         self.load_tw_events(self.observationId)
 
         QMessageBox.information(self, cfg.programName, "Observations imported successfully")
