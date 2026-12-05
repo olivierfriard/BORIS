@@ -4207,6 +4207,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return
 
         cumulative_time_pos = self.getLaps()
+        if not cumulative_time_pos.is_finite():
+            return
 
         # get frame index
         frame_idx = self.get_frame_index()
