@@ -193,13 +193,21 @@ def load_observations_from_spreadsheet(self, project_file_path: str):
     events: list = []
     observation = self.pj[cfg.OBSERVATIONS][self.observationId]
     has_frame_index = cfg.FRAME_INDEX in cfg.PJ_EVENTS_FIELDS[observation[cfg.TYPE]]
+    frame_column = cfg.FRAME_INDEX.upper()
+    if has_frame_index and list(df.columns).count(frame_column) > 1:
+        QMessageBox.warning(self, cfg.programName, "The Frame Index column appears more than once.")
+        return 1
     for _, row in df.iterrows():
         for label in expected_labels:
             event[label] = row[label.upper()] if str(row[label.upper()]) != "nan" else ""
         fields = [event["time"], event["subject"], event["code"], event["modifier"], event["comment"]]
         if has_frame_index:
-            frame_index = row.get(cfg.FRAME_INDEX.upper())
-            fields.append(cfg.NA if pd.isna(frame_index) else frame_index)
+            frame_index = row.get(frame_column)
+            if pd.isna(frame_index) or (isinstance(frame_index, str) and not frame_index.strip()):
+                frame_index = cfg.NA
+            elif pd.api.types.is_number(frame_index) and float(frame_index).is_integer():
+                frame_index = int(frame_index)
+            fields.append(frame_index)
         events.append(fields)
 
     if events:
