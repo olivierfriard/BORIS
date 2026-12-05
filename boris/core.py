@@ -4194,6 +4194,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         return current_playlist_index, current_media_path_
 
+    def _stop_media_plotting(self):
+        self.plot_timer.stop()
+        for data_timer in self.ext_data_timer_list:
+            data_timer.stop()
+        self.actionPlay.setIcon(QIcon(f":/play_{gui_utilities.theme_mode()}"))
+
     def mpv_timer_out(self, value: float | None = None, scroll_slider=True):
         """
         print the media current position and total length for MPV player
@@ -4208,6 +4214,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         cumulative_time_pos = self.getLaps()
         if not cumulative_time_pos.is_finite():
+            if self.dw_player[0].player.time_pos is None:
+                self._stop_media_plotting()
             return
 
         # get frame index
@@ -4368,13 +4376,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 )
 
         else:  # player ended
-            self.plot_timer.stop()
-
-            # stop all timer for plotting data
-            for data_timer in self.ext_data_timer_list:
-                data_timer.stop()
-
-            self.actionPlay.setIcon(QIcon(f":/play_{gui_utilities.theme_mode()}"))
+            self._stop_media_plotting()
 
         if msg:
             self.lb_current_media_time.setText(msg)

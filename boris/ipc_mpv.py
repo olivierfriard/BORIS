@@ -327,6 +327,8 @@ class IPC_MPV:
         restarted = False
 
         while time.monotonic() < deadline:
+            if self.process is not None and self.process.poll() is not None:
+                return False
             playlist_count = self.playlist_count
             duration = self.duration
             if playlist_count and duration is not None and self.time_pos is not None:
@@ -335,7 +337,8 @@ class IPC_MPV:
             # though it is already selected. Writing playlist-pos again is a no-op.
             if playlist_count and not restarted and time.monotonic() - started >= 0.3:
                 if self.send_command({"command": ["get_property", "idle-active"]}) is True:
-                    self.send_command({"command": ["playlist-play-index", "current"]})
+                    index = 0 if self.playlist_pos in (None, -1) else "current"
+                    self.send_command({"command": ["playlist-play-index", index]})
                     restarted = True
             time.sleep(self.RETRY_DELAY)
 
