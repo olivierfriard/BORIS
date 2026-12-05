@@ -4231,7 +4231,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # scan sampling
         configured_duration = self.pj[cfg.OBSERVATIONS][self.observationId].get(cfg.MEDIA_SCAN_SAMPLING_DURATION, 0)
-        if configured_duration:
+        if configured_duration and cumulative_time_pos.is_finite():
             sampling_duration = dec(str(configured_duration))
             while self.media_scan_sampling_mem and (self.media_scan_sampling_mem[-1] > cumulative_time_pos):
                 self.media_scan_sampling_mem.pop(-1)
