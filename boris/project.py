@@ -1813,19 +1813,14 @@ class projectDialog(QDialog, Ui_dlgProject):
         # check for leading/trailing space in behaviors and modifiers
         code_with_leading_trailing_spaces, modifiers_with_leading_trailing_spaces = [], []
         for r in range(self.twBehaviors.rowCount()):
-            if (
-                self.twBehaviors.item(r, cfg.behavioursFields[cfg.BEHAVIOR_CODE]).text()
-                != self.twBehaviors.item(r, cfg.behavioursFields[cfg.BEHAVIOR_CODE]).text().strip()
-            ):
-                code_with_leading_trailing_spaces.append(self.twBehaviors.item(r, cfg.behavioursFields[cfg.BEHAVIOR_CODE]).text())
+            code_item = self.twBehaviors.item(r, cfg.behavioursFields[cfg.BEHAVIOR_CODE])
+            if code_item is not None and code_item.text() != code_item.text().strip():
+                code_with_leading_trailing_spaces.append(code_item.text())
 
-            if self.twBehaviors.item(r, cfg.behavioursFields["modifiers"]).text():
+            modifiers_item = self.twBehaviors.item(r, cfg.behavioursFields["modifiers"])
+            if modifiers_item is not None and modifiers_item.text():
                 try:
-                    modifiers_dict = (
-                        json.loads(self.twBehaviors.item(r, cfg.behavioursFields["modifiers"]).text())
-                        if self.twBehaviors.item(r, cfg.behavioursFields["modifiers"]).text()
-                        else {}
-                    )
+                    modifiers_dict = json.loads(modifiers_item.text())
                     for k in modifiers_dict:
                         for value in modifiers_dict[k]["values"]:
                             modif_code = value.split(" (")[0]
@@ -1920,8 +1915,9 @@ class projectDialog(QDialog, Ui_dlgProject):
             else:
                 missing_data.append(str(r + 1))
 
-            if self.twBehaviors.item(r, cfg.behavioursFields["coding map"]).text():
-                codingMapsList.append(self.twBehaviors.item(r, cfg.behavioursFields["coding map"]).text())
+            coding_map_item = self.twBehaviors.item(r, cfg.behavioursFields["coding map"])
+            if coding_map_item is not None and coding_map_item.text():
+                codingMapsList.append(coding_map_item.text())
 
         # remove coding map from project if not in ethogram
         cmToDelete = []
