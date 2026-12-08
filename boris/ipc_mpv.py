@@ -322,13 +322,24 @@ class IPC_MPV:
         return self.send_command({"command": ["loadfile", media, "append"]})
 
     def wait_until_playing(self):
-        deadline = time.monotonic() + self.LOAD_TIMEOUT
+        started = time.monotonic()
+        deadline = started + self.LOAD_TIMEOUT
+        restarted = False
 
         while time.monotonic() < deadline:
+            if self.process is not None and self.process.poll() is not None:
+                return False
             playlist_count = self.playlist_count
             duration = self.duration
-            if playlist_count and duration is not None:
+            if playlist_count and duration is not None and self.time_pos is not None:
                 return True
+            # A file appended while mpv loads its scripts may remain idle even
+            # though it is already selected. Writing playlist-pos again is a no-op.
+            if playlist_count and not restarted and time.monotonic() - started >= 0.3:
+                if self.send_command({"command": ["get_property", "idle-active"]}) is True:
+                    index = 0 if self.playlist_pos in (None, -1) else "current"
+                    self.send_command({"command": ["playlist-play-index", index]})
+                    restarted = True
             time.sleep(self.RETRY_DELAY)
 
         logger.debug(f"Timed out waiting for mpv IPC media readiness on {self.socket_path}")

@@ -2100,7 +2100,11 @@ def initialize_new_media_observation(self) -> bool:
             self.config_param[cfg.MPV_HWDEC] = self.dw_player[i].player.hwdec
 
         self.dw_player[i].player.playlist_pos = 0
-        self.dw_player[i].player.wait_until_playing()
+        ready = self.dw_player[i].player.wait_until_playing()
+        if self.MPV_IPC_MODE and not ready:
+            logger.error(f"The mpv player #{i + 1} did not finish loading the playlist")
+            QMessageBox.critical(self, cfg.programName, "The mpv player did not finish loading the media.")
+            return False
         self.dw_player[i].player.pause = True
         time.sleep(0.2)
         # self.dw_player[i].player.wait_until_paused()
