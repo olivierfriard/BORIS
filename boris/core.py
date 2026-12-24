@@ -166,12 +166,13 @@ class TableModel(QAbstractTableModel):
     class for populating table view with events
     """
 
-    def __init__(self, data, header: list, time_format: str, observation_type: str, parent=None):
+    def __init__(self, data, header: list, time_format: str, observation_type: str, parent=None, *, calendar_time: bool = False):
         super(TableModel, self).__init__(parent)
         self._data = data
         self.header = header
         self.time_format = time_format
         self.observation_type = observation_type
+        self.calendar_time = calendar_time
 
     def headerData(self, section: int, orientation: Qt.Orientation, role: int):
         if role == Qt.ItemDataRole.DisplayRole:
@@ -197,7 +198,7 @@ class TableModel(QAbstractTableModel):
                 else:
                     event_idx = cfg.PJ_OBS_FIELDS[self.observation_type][cfg.TW_EVENTS_FIELDS[self.observation_type][column]]
                     if column == 0:  # time
-                        return util.convertTime(self.time_format, self._data[row][event_idx])
+                        return util.convertTime(self.time_format, self._data[row][event_idx], calendar_time=self.calendar_time)
                     elif column < self.columnCount():
                         return self._data[row][event_idx]
 
@@ -2275,6 +2276,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.event_state.append(row[:] + [state[idx]])
             self.tv_idx2events_idx.append(idx)
 
+        # Use the same date-offset convention as the observation editor. Do not
+        # infer a calendar date from a large event duration on its own.
+        time_offset = self.pj[cfg.OBSERVATIONS][obs_id].get(cfg.TIME_OFFSET) or 0
+        calendar_time = self.playerType in (cfg.MEDIA, cfg.VIEWER_MEDIA) and time_offset > cfg.DATE_CUTOFF
         self.tv_events.setSortingEnabled(False)
         model = TableModel(
             self.event_state,
@@ -2282,6 +2287,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             time_format,
             self.playerType,
             self.tv_events,
+            calendar_time=calendar_time,
         )
         self.tv_events.setModel(model)
 
@@ -4350,13 +4356,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                     f"{util.convertTime(self.config_param['time_format'], current_media_duration)} frame: <b>{frame_idx}</b>"
                 )
 
-            # with time offset
-            if self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TIME_OFFSET]:
-                msg += (
-                    "<br>Media position with offset: "
-                    f"<b>{util.convertTime(self.config_param['time_format'], current_media_time_pos + float(self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TIME_OFFSET]))}</b> / "
-                    f"{util.convertTime(self.config_param['time_format'], current_media_duration + float(self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TIME_OFFSET]))}"
+            # Only offset-adjusted positions use the calendar format.
+            time_offset = self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TIME_OFFSET]
+            if time_offset:
+                calendar_time = time_offset > cfg.DATE_CUTOFF
+                offset_position = util.convertTime(
+                    self.config_param["time_format"], current_media_time_pos + float(time_offset), calendar_time=calendar_time
                 )
+                offset_duration = util.convertTime(
+                    self.config_param["time_format"], current_media_duration + float(time_offset), calendar_time=calendar_time
+                )
+                msg += f"<br>Media position with offset: <b>{offset_position}</b> / {offset_duration}"
 
             # if many media files
             if self.dw_player[0].player.playlist_count > 1:

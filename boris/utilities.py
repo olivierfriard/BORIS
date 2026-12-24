@@ -47,7 +47,7 @@ from hachoir.metadata import extractMetadata
 from hachoir.parser import createParser
 from PIL.ImageQt import Image
 from PySide6 import __version__ as pyside6_version
-from PySide6.QtCore import qVersion
+from PySide6.QtCore import QDateTime, qVersion
 from PySide6.QtGui import QImage, QPixmap
 
 from . import config as cfg
@@ -394,15 +394,18 @@ def return_file_header_footer(file_name: str, file_row_number: int = 0, row_numb
     return header, footer
 
 
-def convertTime(time_format: str, sec: float | dec) -> str | None:
+def convertTime(time_format: str, sec: float | dec, *, calendar_time: bool = False) -> str | None:
     """
-    convert time in base at the current format (S or HHMMSS)
+    Convert seconds to the selected time format (S or HHMMSS).
 
     Args:
-        sec (float): time in seconds
+        time_format: Display format.
+        sec: Time in seconds.
+        calendar_time: For HHMMSS, format seconds as a local calendar date rather
+            than an elapsed duration.
 
     Returns:
-        string: time in base of current format (self.config_param["time_format"] S or cfg.HHMMSS)
+        Formatted time.
     """
 
     if isinstance(sec, dec) and sec.is_nan():
@@ -412,6 +415,13 @@ def convertTime(time_format: str, sec: float | dec) -> str | None:
         return f"{sec:.3f}"
 
     if time_format == cfg.HHMMSS:
+        if calendar_time:
+            try:
+                milliseconds = int((dec(str(sec)) * 1000).to_integral_value())
+                date_time = QDateTime.fromMSecsSinceEpoch(milliseconds)
+                return date_time.toString("yyyy-MM-dd hh:mm:ss.zzz") if date_time.isValid() else cfg.NA
+            except (ArithmeticError, TypeError, ValueError):
+                return cfg.NA
         return seconds2time(sec)
 
     return None

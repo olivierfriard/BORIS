@@ -208,3 +208,104 @@ def test_same_event_stops_at_first_match(core_module, duplicate_events_window):
     position = 10 if observation[cfg.TYPE] == cfg.IMAGES else Decimal("1.250")
 
     assert core_module.MainWindow.checkSameEvent(duplicate_events_window, "obs", position, "A", "s") is True
+
+
+@pytest.mark.parametrize("observation_type", [cfg.MEDIA, cfg.VIEWER_MEDIA])
+@pytest.mark.parametrize("date_offset", [False, True])
+@pytest.mark.parametrize("time_format", [cfg.HHMMSS, cfg.S])
+def test_media_event_time_display(core_module, populate, observation_type, date_offset, time_format):
+    from PySide6.QtCore import QDateTime, Qt
+
+    window = populate([("A", "p", "")], observation_type=observation_type)
+
+    if date_offset:
+        # QDateTime's local time is also used by BORIS's Date time editor.
+        date = QDateTime.fromString("2022-06-16 16:04:11.000", "yyyy-MM-dd hh:mm:ss.zzz")
+        offset = Decimal(date.toMSecsSinceEpoch()) / 1000
+        elapsed = Decimal("0.601")
+        expected = "2022-06-16 16:04:11.601"
+    else:
+        offset = Decimal(0)
+        elapsed = Decimal("604801.123")
+        expected = "168:00:01.123"
+
+    if time_format == cfg.S:
+        expected = f"{offset + elapsed:.3f}"
+
+    observation = window.pj[cfg.OBSERVATIONS]["obs"]
+    observation[cfg.TIME_OFFSET] = offset
+    observation[cfg.EVENTS][0][0] = offset + elapsed
+    original_events = copy.deepcopy(observation[cfg.EVENTS])
+
+    core_module.MainWindow.populate_tv_events(
+        window,
+        "obs",
+        [field.capitalize() for field in cfg.TW_EVENTS_FIELDS[observation_type]],
+        time_format,
+        (),
+        (),
+    )
+    model = window.tv_events.model()
+    assert model.data(model.index(0, 0), Qt.ItemDataRole.DisplayRole) == expected
+    assert observation[cfg.EVENTS] == original_events
+
+
+@pytest.mark.parametrize("date_offset", [False, True])
+@pytest.mark.parametrize("time_format", [cfg.HHMMSS, cfg.S])
+def test_media_position_with_offset_display(core_module, application, date_offset, time_format):
+    from PySide6.QtCore import QDateTime
+    from PySide6.QtWidgets import QLabel
+
+    if date_offset:
+        date = QDateTime.fromString("2022-06-16 16:04:11.000", "yyyy-MM-dd hh:mm:ss.zzz")
+        offset = Decimal(date.toMSecsSinceEpoch()) / 1000
+        expected = "<b>2022-06-16 16:04:11.601</b> / 2022-06-16 16:04:21.000"
+    else:
+        offset = Decimal(60)
+        expected = "<b>00:01:00.601</b> / 00:01:10.000"
+
+    position = Decimal("0.601")
+    expected_position = "<b>00:00:00.601</b> / 00:00:10.000"
+    if time_format == cfg.S:
+        expected_position = "<b>0.601</b> / 10.000"
+        expected = f"<b>{offset + position:.3f}</b> / {offset + 10:.3f}"
+    player = SimpleNamespace(
+        time_pos=float(position),
+        duration=10.0,
+        playlist_count=1,
+        playlist_pos=0,
+        playlist=["synthetic.mp4"],
+    )
+    dock = SimpleNamespace(
+        player=player,
+        media_durations=[10000],
+        setWindowTitle=lambda text: None,
+    )
+    window = SimpleNamespace(
+        observationId="obs",
+        getLaps=lambda: position,
+        get_frame_index=lambda: 15,
+        get_events_current_row=lambda: None,
+        dw_player=[dock],
+        pj={
+            cfg.OBSERVATIONS: {"obs": {cfg.TIME_OFFSET: offset, cfg.EVENTS: []}},
+            cfg.SUBJECTS: {},
+        },
+        config_param={"beep_every": 0, "time_format": time_format},
+        currentSubject="",
+        state_behaviors_codes=[],
+        lbCurrentStates=QLabel(),
+        show_current_states_in_subjects_table=lambda: None,
+        current_media_path=lambda player: (0, "synthetic.mp4"),
+        mem_playlist_index=None,
+        lb_current_media_time=QLabel(),
+    )
+
+    try:
+        core_module.MainWindow.mpv_timer_out(window, scroll_slider=False)
+        label = window.lb_current_media_time.text()
+        assert "Media position: " + expected_position in label
+        assert "Media position with offset: " + expected in label
+    finally:
+        window.lbCurrentStates.deleteLater()
+        window.lb_current_media_time.deleteLater()
