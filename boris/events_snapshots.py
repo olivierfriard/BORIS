@@ -293,13 +293,9 @@ def extract_media_snapshots(self):
                             else:
                                 continue
 
-                        ffmpeg_command = "".join(
+                        output_path = "".join(
                             [
-                                f'"{self.ffmpeg_bin}" ',
-                                f'-i "{media_path}" ',
-                                f"-ss {start:.3f} ",
-                                f"-vframes {vframes} ",
-                                f'"{export_dir}{os.sep}',
+                                f"{export_dir}{os.sep}",
                                 f"{util.safeFileName(obs_id).replace(' ', '-')}",
                                 f"_PLAYER{nplayer}",
                                 f"_{util.safeFileName(subject).replace(' ', '-')}",
@@ -308,13 +304,23 @@ def extract_media_snapshots(self):
                                 f"_{util.safeFileName(row[cfg.MODIFIERS].replace('|', '+')).replace(' ', '-')}"
                                 if parameters[cfg.INCLUDE_MODIFIERS] and row[cfg.MODIFIERS]
                                 else "",
-                                f'.{frame_bitmap_format}"',
+                                f".{frame_bitmap_format}",
                             ]
                         )
+                        ffmpeg_command = [
+                            self.ffmpeg_bin,
+                            "-i",
+                            str(media_path),
+                            "-ss",
+                            f"{start:.3f}",
+                            "-vframes",
+                            str(vframes),
+                            output_path,
+                        ]
 
                         logger.debug(f"ffmpeg command: {ffmpeg_command}")
 
-                        p = subprocess.Popen(ffmpeg_command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+                        p = subprocess.Popen(ffmpeg_command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                         out, _ = p.communicate()
 
     self.statusbar.showMessage(f"Frames extracted in {export_dir}", 0)
@@ -436,7 +442,6 @@ def extract_media_clips(self):
     self.statusBar().showMessage("Extracting sequences from media files")
     QApplication.processEvents()
 
-    ffmpeg_extract_command: str = '"{ffmpeg_bin}" -i "{input_}" -ss {start} -y -t {duration} {codecs} '
     mem_command: str = ""
     for obs_id in selected_observations:
         for nplayer in self.pj[cfg.OBSERVATIONS][obs_id][cfg.FILE]:
@@ -621,18 +626,24 @@ def extract_media_clips(self):
                             if "SKIP" in mem_command.upper():
                                 continue
 
-                        ffmpeg_command = ffmpeg_extract_command.format(
-                            ffmpeg_bin=self.ffmpeg_bin,
-                            input_=project_functions.full_path(
-                                self.pj[cfg.OBSERVATIONS][obs_id][cfg.FILE][nplayer][mediaFileIdx],
-                                self.projectFileName,
-                            ),
-                            start=start,
-                            duration=stop - start,
-                            codecs=codecs,
+                        input_path = project_functions.full_path(
+                            self.pj[cfg.OBSERVATIONS][obs_id][cfg.FILE][nplayer][mediaFileIdx],
+                            self.projectFileName,
                         )
+                        ffmpeg_command = [
+                            self.ffmpeg_bin,
+                            "-i",
+                            str(input_path),
+                            "-ss",
+                            str(start),
+                            "-y",
+                            "-t",
+                            str(stop - start),
+                            *codecs.split(),
+                            str(new_file_name),
+                        ]
 
-                        logger.debug(f'ffmpeg command: {ffmpeg_command} "{new_file_name}"')
+                        logger.debug(f"ffmpeg command: {ffmpeg_command}")
 
                         # run ffmpeg command non blocking UI
                         # self.process = QProcess(self)
@@ -642,10 +653,9 @@ def extract_media_clips(self):
                         # self.process.start(ffmpeg_command, [str(new_file_name)])
 
                         p = subprocess.Popen(
-                            f'{ffmpeg_command} "{new_file_name}"',
+                            ffmpeg_command,
                             stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE,
-                            shell=True,
                         )
                         out, _ = p.communicate()
 

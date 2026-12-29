@@ -926,12 +926,16 @@ def extract_wav(ffmpeg_bin: str, media_file_path: str, tmp_dir: str) -> str:
             return str(wav_file_path)
         # extract wav file using FFmpeg
 
-        p = subprocess.Popen(
-            f'"{ffmpeg_bin}" -i "{media_file_path}" -y -ac 1 -vn "{wav_file_path}"',
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            shell=True,
-        )
+        # an argument list, never a shell string: media file names can hold shell syntax
+        try:
+            p = subprocess.Popen(
+                [ffmpeg_bin, "-i", str(media_file_path), "-y", "-ac", "1", "-vn", str(wav_file_path)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+        except OSError as e:
+            logger.debug(f"ffmpeg could not be run: {e}")
+            return ""
         out, error = p.communicate()
         out, error = out.decode("utf-8"), error.decode("utf-8")
         logger.debug(f"{out}, {error}")
@@ -1463,9 +1467,12 @@ def ffprobe_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
         if which(ffprobe_bin) is None:
             return {"error": "ffprobe not found"}
 
-    command = f'"{ffprobe_bin}" -hide_banner -v error -print_format json -show_format -show_streams "{file_name}"'
+    command = [ffprobe_bin, "-hide_banner", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(file_name)]
 
-    p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+    try:
+        p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except OSError as e:
+        return {"error": str(e)}
     out, error = p.communicate()
     if error:
         if b"invalid data" in error:
@@ -1614,9 +1621,12 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
         return ffprobe_results
     else:
         # use ffmpeg
-        command = f'"{ffmpeg_bin}" -hide_banner -i "{file_name}" > {"NUL" if sys.platform.startswith("win") else "/dev/null"}'
+        command = [ffmpeg_bin, "-hide_banner", "-i", str(file_name)]
 
-        p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+        try:
+            p = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        except OSError as e:
+            return {"error": str(e)}
 
         duration, fps, hasVideo, hasAudio, bitrate = 0, 0, False, False, None
         try:
