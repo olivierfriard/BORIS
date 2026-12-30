@@ -353,7 +353,7 @@ class get_time_widget(QWidget):
         else:
             self.pb_sign.setText("+")
 
-    def get_time(self) -> dec | None:
+    def get_time(self) -> dec:
         """
         Get time from the selected format in the time widget
 
@@ -366,7 +366,7 @@ class get_time_widget(QWidget):
         if self.rb_seconds.isChecked():
             try:
                 time_sec = float(self.le_seconds.text())
-            except Exception:
+            except Exception:  # noqa: BLE001
                 QMessageBox.warning(
                     None,
                     cfg.programName,
@@ -404,7 +404,7 @@ class get_time_widget(QWidget):
         if new_time <= cfg.DATE_CUTOFF:  # hh:mm:ss.zzz
             h = int(abs(new_time) // 3600)
             m = int((abs(new_time) - h * 3600) // 60)
-            s = int((abs(new_time) - h * 3600 - m * 60))
+            s = int(abs(new_time) - h * 3600 - m * 60)
             ms = round((abs(new_time) - h * 3600 - m * 60 - s) * 1000)
 
             self.sb_hour.setValue(h)
@@ -668,7 +668,7 @@ class Duplicate_items(QDialog):
     """
 
     def __init__(self, text, codes_list):
-        super(Duplicate_items, self).__init__()
+        super().__init__()
 
         self.setWindowTitle(cfg.programName)
         self.setWindowFlags(Qt.WindowStaysOnTopHint)
@@ -726,7 +726,7 @@ class ChooseObservationsToImport(QDialog):
     """
 
     def __init__(self, text, observations_list):
-        super(ChooseObservationsToImport, self).__init__()
+        super().__init__()
 
         self.setWindowTitle(cfg.programName)
 

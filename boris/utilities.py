@@ -658,7 +658,7 @@ def group_events(pj: dict, obs_id: str, include_modifiers: bool = False) -> dict
 
             # check if code is state
             if code in state_events_list:
-                if (subject, code, modifier) in mem_behav and mem_behav[(subject, code, modifier)]:
+                if mem_behav.get((subject, code, modifier)):
                     if (subject, code, modifier) not in intervals_behav:
                         intervals_behav[(subject, code, modifier)] = []
                     intervals_behav[(subject, code, modifier)].append((mem_behav[(subject, code, modifier)], time_))
@@ -917,21 +917,34 @@ def extract_wav(ffmpeg_bin: str, media_file_path: str, tmp_dir: str) -> str:
     try:
         wav = wave.open(media_file_path, "r")
         wav.close()
+
         logger.debug(f"{media_file_path} is a WAV file. Copying in the temp directory...")
+
         copyfile(media_file_path, wav_file_path)
+
         logger.debug(f"{media_file_path} copied in {wav_file_path}")
+
         return str(wav_file_path)
-    except Exception:
+
+    except Exception:  # noqa: BLE001
         if wav_file_path.is_file():
             return str(wav_file_path)
-        # extract wav file using FFmpeg
 
+        # extract wav file using FFmpeg
+        p = subprocess.Popen(
+            [ffmpeg_bin, "-i", str(media_file_path), "-y", "-ac", "1", "-vn", str(wav_file_path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+        """
         p = subprocess.Popen(
             f'"{ffmpeg_bin}" -i "{media_file_path}" -y -ac 1 -vn "{wav_file_path}"',
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             shell=True,
         )
+        """
         out, error = p.communicate()
         out, error = out.decode("utf-8"), error.decode("utf-8")
         logger.debug(f"{out}, {error}")
@@ -1002,7 +1015,7 @@ def sorted_keys(d: dict) -> list:
     Returns:
          list: dictionary keys sorted numerically
     """
-    return [str(x) for x in sorted([int(x) for x in d.keys()])]
+    return [str(x) for x in sorted([int(x) for x in d])]
 
 
 def intfloatstr(s: str) -> int:
@@ -1234,32 +1247,38 @@ def time2seconds(time_: str) -> dec:
 
 def seconds2time(sec: dec | None) -> str:
     """
-    convert seconds to hh:mm:ss.sss duration format
+    convert seconds to hh:mm:ss.sss format
 
     Args:
         sec (Decimal): time in seconds
     Returns:
         str: time in format hh:mm:ss
     """
+
     if sec is None:
         return cfg.NA
 
-    try:
-        sec_dec = dec(str(sec))
-    except (ArithmeticError, TypeError, ValueError):
+    if math.isnan(sec):
         return cfg.NA
 
-    if not sec_dec.is_finite():
-        return cfg.NA
+    # if sec > one day treat as date
+    if sec > cfg.DATE_CUTOFF:
+        t = dt.datetime.fromtimestamp(float(sec))
+        return f"{t:%Y-%m-%d %H:%M:%S}.{t.microsecond / 1000:03.0f}"
 
-    neg_sign = "-" if sec_dec < 0 else ""
-    total_ms = int((abs(sec_dec) * dec("1000")).to_integral_value())
+    neg_sign = "-" * (sec < 0)
+    abs_sec = abs(sec)
 
-    hours, remainder_ms = divmod(total_ms, 3_600_000)
-    minutes, remainder_ms = divmod(remainder_ms, 60_000)
-    seconds, milliseconds = divmod(remainder_ms, 1_000)
+    hours = 0
 
-    return f"{neg_sign}{hours:02}:{minutes:02}:{seconds:02}.{milliseconds:03}"
+    minutes = int(abs_sec / 60)
+    if minutes >= 60:
+        hours = int(minutes / 60)
+        minutes = minutes % 60
+
+    ssecs = f"{abs_sec - hours * 3600 - minutes * 60:06.3f}"
+
+    return f"{neg_sign}{hours:02}:{minutes:02}:{ssecs}"
 
 
 def safeFileName(s: str) -> str:
@@ -1352,14 +1371,14 @@ def check_ffmpeg_path() -> tuple[bool, str]:
         ffmpeg_path = ffmpeg_executable
 
     # test ffmpeg
-    r, msg = test_ffmpeg_path(str(ffmpeg_path))
+    r, _ = test_ffmpeg_path(str(ffmpeg_path))
     if r:
         return True, str(ffmpeg_path)
     else:
         return False, "FFmpeg is not available"
 
 
-def smart_size_format(n: float | int | str | None) -> str:
+def smart_size_format(n: float | str | None) -> str:
     """
     format with kb, Mb or Gb in base of value
     """
@@ -1459,21 +1478,20 @@ def ffprobe_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
 
     # check ffprobe executable in same place than ffmpeg
     ffprobe_bin = ffmpeg_bin.replace("ffmpeg", "ffprobe")
-    if not Path(ffprobe_bin).is_file():
-        if which(ffprobe_bin) is None:
-            return {"error": "ffprobe not found"}
+    if not Path(ffprobe_bin).is_file() and which(ffprobe_bin) is None:
+        return {"error": "ffprobe not found"}
 
-    command = f'"{ffprobe_bin}" -hide_banner -v error -print_format json -show_format -show_streams "{file_name}"'
+    # command = f'"{ffprobe_bin}" -hide_banner -v error -print_format json -show_format -show_streams "{file_name}"'
+    command = [ffprobe_bin, "-hide_banner", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(file_name)]
 
-    p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+    p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     out, error = p.communicate()
-    if error:
-        if b"invalid data" in error:
-            return {"error": f"{error}"}
+    if error and b"invalid data" in error:
+        return {"error": f"{error}"}
 
     try:
-        hasVideo = False
-        hasAudio = False
+        hasVideo: bool = False
+        hasAudio: bool = False
         """bitrate = None"""
         video_bitrate = None
         audio_bitrate = []
@@ -1513,12 +1531,12 @@ def ffprobe_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
                     else:
                         try:
                             fps = eval(stream["r_frame_rate"])
-                        except Exception:
+                        except Exception:  # noqa: BLE001
                             fps = 0
                         if fps >= 1000 and "avg_frame_rate" in stream:  # case for some h265 video ("r_frame_rate": "1200000/1")
                             try:
                                 fps = eval(stream["avg_frame_rate"])
-                            except Exception:
+                            except Exception:  # noqa: BLE001
                                 pass
 
                 fps = round(fps, 3)
@@ -1587,7 +1605,7 @@ def ffprobe_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
             "format_long_name": format_long_name,
         }
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return {"error": str(e)}
 
 
@@ -1614,14 +1632,16 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
         return ffprobe_results
     else:
         # use ffmpeg
-        command = f'"{ffmpeg_bin}" -hide_banner -i "{file_name}" > {"NUL" if sys.platform.startswith("win") else "/dev/null"}'
+        # command = f'"{ffmpeg_bin}" -hide_banner -i "{file_name}" > {"NUL" if sys.platform.startswith("win") else "/dev/null"}'
+        command = [ffmpeg_bin, "-hide_banner", "-i", str(file_name)]
 
-        p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+        # p = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+        p = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
         duration, fps, hasVideo, hasAudio, bitrate = 0, 0, False, False, None
         try:
             _, error = p.communicate()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return {"error": str(e)}
 
         rows = error.split(b"\n")
@@ -1639,7 +1659,7 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
                 if b"Duration" in row:
                     duration = time2seconds(row.split(b"Duration: ")[1].split(b",")[0].strip().decode("utf-8"))
                     break
-        except Exception:
+        except Exception:  # noqa: BLE001
             duration = 0
 
         # bitrate
@@ -1650,7 +1670,7 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
                     if re_results:
                         bitrate = int(re_results.group(1).strip()) * 1000
                     break
-        except Exception:
+        except Exception:  # noqa: BLE001
             bitrate = None
 
         # fps
@@ -1662,7 +1682,7 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
                     if re_results:
                         fps = dec(re_results.group(1).strip().decode("utf-8"))
                         break
-        except Exception:
+        except Exception:  # noqa: BLE001
             fps = 0
 
         # check for video stream
@@ -1676,7 +1696,7 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
                     if re_results:
                         resolution = re_results.group(0).decode("utf-8")
                     break
-        except Exception:
+        except Exception:  # noqa: BLE001
             hasVideo, resolution = False, None
 
         # check for audio stream
@@ -1686,7 +1706,7 @@ def accurate_media_analysis(ffmpeg_bin: str, file_name: str) -> dict:
                 if b"Stream #" in row and b"Audio:" in row:
                     hasAudio = True
                     break
-        except Exception:
+        except Exception:  # noqa: BLE001
             hasAudio = False
 
         if not hasVideo and not hasAudio:
@@ -1725,7 +1745,7 @@ def behavior_color(colors_list: list, idx: int, default_color: str = "darkgray")
 
     try:
         return colors_list[idx % len(colors_list)].replace("tab:", "")
-    except Exception:
+    except Exception:  # noqa: BLE001
         return default_color
 
 
@@ -1764,9 +1784,7 @@ def has_coding_map(ethogram: dict, behavior_idx: str) -> bool:
     """
     if not ethogram.get(behavior_idx, False):
         return False
-    if not ethogram[behavior_idx].get("coding map", False):
-        return False
-    return True
+    return ethogram[behavior_idx].get("coding map", False)
 
 
 def dir_images_number(dir_path_str: str) -> dict:

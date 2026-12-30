@@ -21,5 +21,5 @@ This file is part of BORIS.
 """
 
 __version__ = "10.0.5"
-__version_date__ = "2026-12-02"
+__version_date__ = "2026-12-30"
 __version_comment__ = ""

@@ -95,7 +95,7 @@ from . import (
     column_visibility,
     config_file,
     connections,
-    core_qrc,
+    core_qrc,  # noqa: F401
     dialog,
     event_operations,
     events_cursor,
@@ -110,7 +110,6 @@ from . import (
     param_panel,
     plot_events,
     plot_events_rt,
-    plot_spectrogram_rt,
     plugins,
     project,
     project_functions,
@@ -167,7 +166,7 @@ class TableModel(QAbstractTableModel):
     """
 
     def __init__(self, data, header: list, time_format: str, observation_type: str, parent=None):
-        super(TableModel, self).__init__(parent)
+        super().__init__(parent)
         self._data = data
         self.header = header
         self.time_format = time_format
@@ -343,7 +342,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     '''
 
     def __init__(self, ffmpeg_bin, parent=None):
-        super(MainWindow, self).__init__(parent)
+        super().__init__(parent)
         self.setupUi(self)
 
         self.pb_live_obs.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -1328,7 +1327,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         version_URL = "https://www.boris.unito.it/static/ver4.dat"
         try:
             last_version = urllib.request.urlopen(version_URL).read().strip().decode("utf-8")
-        except Exception:
+        except Exception:  # noqa: BLE001
             QMessageBox.warning(self, cfg.programName, "Can not check for updates. Check your connection.")
             return
 
@@ -1368,7 +1367,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # download zip archive
         try:
             zip_content = urllib.request.urlopen(f"https://github.com/olivierfriard/BORIS/archive/refs/tags/v{last_version}.zip").read()
-        except Exception:
+        except Exception:  # noqa: BLE001
             QMessageBox.critical(self, cfg.programName, "Cannot download the new version")
             return
 
@@ -1376,7 +1375,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         try:
             with open(temp_zip.name, "wb") as f_out:
                 f_out.write(zip_content)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             QMessageBox.critical(self, cfg.programName, f"A problem occurred during saving the new version of BORIS.: {e}")
             return
 
@@ -1385,14 +1384,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             temp_dir = tempfile.TemporaryDirectory()
             with zipfile.ZipFile(temp_zip.name, "r") as zip_ref:
                 zip_ref.extractall(temp_dir.name)
-        except Exception:
+        except Exception:  # noqa: BLE001
             QMessageBox.critical(self, cfg.programName, "A problem occurred during the unzip of the new version.")
             return
 
         # copy from temp dir to current BORIS dir
         try:
             shutil.copytree(f"{temp_dir.name}/BORIS-{last_version}", Path(__file__).parent.parent, dirs_exist_ok=True)
-        except Exception:
+        except Exception:  # noqa: BLE001
             QMessageBox.critical(self, cfg.programName, "A problem occurred during the copy the new version of BORIS.")
             return
 
@@ -1424,7 +1423,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if playlist_count == 1:
                 duration_ = self.dw_player[player].player.duration
                 if duration_ is None:
-                    logging.debug("seek_mediaplayer skipped: media duration is not available yet")
+                    logger.debug("seek_mediaplayer skipped: media duration is not available yet")
                     return
 
                 if new_time < duration_:
@@ -1488,7 +1487,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                         ),
                     )
                     return 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"error in seek mediaplayer function: {e}")
             return 0
 
@@ -1524,15 +1523,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         logger.debug("previous media file")
 
         if self.playerType == cfg.MEDIA:
-            # if len(self.pj[cfg.OBSERVATIONS][self.observationId][cfg.FILE][cfg.PLAYER1]) == 1:
-            #    self.seek_mediaplayer(dec(0))
-            #    return
-
             playlist_pos = self.dw_player[0].player.playlist_pos
             playlist_count = self.dw_player[0].player.playlist_count
-            if self.MPV_IPC_MODE:
-                if playlist_pos is None or playlist_count is None:
-                    return
+            if self.MPV_IPC_MODE and playlist_pos is None or playlist_count is None:
+                return
 
             # check if media not first media
             if playlist_pos > 0:
@@ -1576,9 +1570,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if len(self.pj[cfg.OBSERVATIONS][self.observationId][cfg.FILE][cfg.PLAYER1]) == 1:
                 return
 
-            if self.MPV_IPC_MODE:
-                if self.dw_player[0].player.playlist_pos is None:
-                    return
+            if self.MPV_IPC_MODE and self.dw_player[0].player.playlist_pos is None:
+                return
 
             # check if media not last media
             if self.dw_player[0].player.playlist_pos < self.dw_player[0].player.playlist_count - 1:
@@ -1635,7 +1628,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             else:
                 logger.warning("Error autosaving project")
         else:
-            logger.debug((f"project not autosaved: observation id: {self.observationId} project file name: {self.projectFileName}"))
+            logger.debug(f"project not autosaved: observation id: {self.observationId} project file name: {self.projectFileName}")
 
     def update_subject(self, subject: str) -> None:
         """
@@ -1853,12 +1846,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
                 image_file_path = str(Path(output_dir) / f"{Path(self.images_list[self.image_idx]).stem}.jpg")
                 # check if file already exists
-                if Path(image_file_path).is_file():
-                    if (
-                        dialog.MessageDialog(cfg.programName, f"The file {image_file_path} already exists.", (cfg.CANCEL, cfg.OVERWRITE))
-                        == cfg.CANCEL
-                    ):
-                        return
+                if Path(image_file_path).is_file() and (
+                    dialog.MessageDialog(cfg.programName, f"The file {image_file_path} already exists.", (cfg.CANCEL, cfg.OVERWRITE))
+                    == cfg.CANCEL
+                ):
+                    return
 
                 pixmap.save(image_file_path, "JPG")
 
@@ -1881,14 +1873,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
                     painter.end()
                     # check if file already exists
-                    if Path(image_file_path).is_file():
-                        if (
-                            dialog.MessageDialog(
-                                cfg.programName, f"The file {image_file_path} already exists.", (cfg.CANCEL, cfg.OVERWRITE)
-                            )
-                            == cfg.CANCEL
-                        ):
-                            return
+                    if Path(image_file_path).is_file() and (
+                        dialog.MessageDialog(cfg.programName, f"The file {image_file_path} already exists.", (cfg.CANCEL, cfg.OVERWRITE))
+                        == cfg.CANCEL
+                    ):
+                        return
 
                     pixmap.save(image_file_path, "JPG")
 
@@ -1907,14 +1896,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
                     image_file_path = str(Path(output_dir) / f"{Path(self.images_list[frame_idx]).stem}.jpg")
                     # check if file already exists
-                    if Path(image_file_path).is_file():
-                        if (
-                            dialog.MessageDialog(
-                                cfg.programName, f"The file {image_file_path} already exists.", (cfg.CANCEL, cfg.OVERWRITE)
-                            )
-                            == cfg.CANCEL
-                        ):
-                            return
+                    if Path(image_file_path).is_file() and (
+                        dialog.MessageDialog(cfg.programName, f"The file {image_file_path} already exists.", (cfg.CANCEL, cfg.OVERWRITE))
+                        == cfg.CANCEL
+                    ):
+                        return
 
                     pixmap.save(image_file_path, "JPG")
 
@@ -1947,7 +1933,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                             str(Path(output_dir) / file_name.with_suffix(".jpg")),
                         ]
 
-                        p = subprocess.Popen(ffmpeg_command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # do not use shell=True!
+                        p = subprocess.Popen(ffmpeg_command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                         out, error = p.communicate()
 
                         pixmap = QPixmap(str(Path(output_dir) / file_name.with_suffix(".jpg")))
@@ -2007,7 +1993,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         try:
             img = Image.open(self.pj[cfg.OBSERVATIONS][self.observationId][cfg.MEDIA_INFO][cfg.OVERLAY][str(dw_id + 1)]["file name"])
-        except Exception:
+        except Exception:  # noqa: BLE001
             return
 
         w = self.dw_player[dw_id].player.width
@@ -2482,7 +2468,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.lbTimeOffset.clear()
         except Exception:
             logger.debug("error in time offset display")
-            pass
 
         try:
             if cfg.OBSERVATION_TIME_INTERVAL in self.pj[cfg.OBSERVATIONS][obs_id]:
@@ -2497,7 +2482,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                         start_time = f"{self.pj[cfg.OBSERVATIONS][obs_id][cfg.OBSERVATION_TIME_INTERVAL][0]:.3f}"
                         stop_time = f"{self.pj[cfg.OBSERVATIONS][obs_id][cfg.OBSERVATION_TIME_INTERVAL][1]:.3f}"
 
-                    self.lb_obs_time_interval.setText((f"Observation time interval: {start_time} - {stop_time}"))
+                    self.lb_obs_time_interval.setText(f"Observation time interval: {start_time} - {stop_time}")
                 else:
                     self.lb_obs_time_interval.clear()
             else:
@@ -3290,7 +3275,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                     break
 
             if flag_images_obs:
-                self.pj[cfg.PROJECT_VERSION] = ".".join((str(x) for x in cfg.IMAGES_OBS_PROJECT_MIN_VERSION))
+                self.pj[cfg.PROJECT_VERSION] = ".".join(str(x) for x in cfg.IMAGES_OBS_PROJECT_MIN_VERSION)
             else:
                 self.pj[cfg.PROJECT_VERSION] = cfg.project_format_version
 
@@ -3760,7 +3745,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         run external prog with events information
         """
         QMessageBox.warning(self, cfg.programName, "Function not yet implemented")
-        return
 
         # if not self.observationId:
         #    self.no_observation()
@@ -4589,7 +4573,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """
 
         if not self.observationId:
-            return dec("0")
+            return dec(0)
 
         if self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TYPE] == cfg.LIVE:
             if "Live observation finished" in self.pb_live_obs.text():
@@ -4598,7 +4582,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 memLaps = dec(str(round(self.liveStartTime.elapsed() / 1000, 3)))
                 return memLaps
             else:
-                return dec("0")
+                return dec(0)
 
         if self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TYPE] == cfg.IMAGES:
             if self.playerType == cfg.VIEWER_IMAGES:
@@ -4647,7 +4631,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """
 
         if not self.observationId:
-            return dec("0"), dec("0")
+            return dec(0), dec(0)
 
         if self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TYPE] == cfg.LIVE:
             if "finished" in self.pb_live_obs.text():
@@ -4656,7 +4640,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 t = dec(str(round(self.liveStartTime.elapsed() / 1000, 3)))
                 return t, t
             else:
-                return dec("0"), dec("0")
+                return dec(0), dec(0)
 
         if self.pj[cfg.OBSERVATIONS][self.observationId][cfg.TYPE] == cfg.IMAGES:
             if self.playerType == cfg.VIEWER_IMAGES:

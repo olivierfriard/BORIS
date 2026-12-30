@@ -530,6 +530,22 @@ def remove_observations(self):
         (cfg.YES, cfg.CANCEL),
     )
     if response == cfg.YES:
+        # ask to close the current observation if it must be removed from the project
+        if self.observationId in selected_observations:
+            self.hide_data_files()
+            if (
+                dialog.MessageDialog(
+                    cfg.programName,
+                    "The current observation will be removed from the projject. Do you want to continue?",
+                    (cfg.YES, cfg.NO),
+                )
+                == cfg.NO
+            ):
+                self.show_data_files()
+                return
+            else:
+                close_observation(self)
+
         for obs_id in selected_observations:
             del self.pj[cfg.OBSERVATIONS][obs_id]
             self.project_changed()
@@ -700,8 +716,7 @@ def observation_total_length(observation: dict) -> dec:
         media_max_total_length = max([media_total_length[x] for x in media_total_length])
 
         if observation[cfg.EVENTS]:
-            if max(observation[cfg.EVENTS])[cfg.EVENT_TIME_FIELD_IDX] > media_max_total_length:
-                media_max_total_length = max(observation[cfg.EVENTS])[cfg.EVENT_TIME_FIELD_IDX]
+            media_max_total_length = max(media_max_total_length, max(observation[cfg.EVENTS])[cfg.EVENT_TIME_FIELD_IDX])
 
         return media_max_total_length
 
