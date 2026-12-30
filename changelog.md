@@ -1,3 +1,69 @@
+**v. 10.0.5 2026-12-30**
+
+* improved procedure for saving project file
+
+* removed embedded plugins. Plugins can be downloaded from BORIS (see https://github.com/olivierfriard/BORIS_plugins)
+
+* fixed issue #1026
+
+* fixed issue #1017
+
+* fixed issue #1028
+
+
+
+**v. 10.0.2 2026-10-16**
+
+* merged MacOS version with main version (from https://github.com/dsanmiguel/BORIS-macOS)
+
+
+**v. 9.15.0 2026-09-01**
+
+* migrated observation information and video slider to a dock widget
+
+* fixed issue #988
+
+**v. 9.14.0 2026-08-28**
+
+* implemented check if Praat textgrid files already exist
+
+* implemented subjects arbitrary order
+
+* implemented behavior arbitrary order
+
+* implemented setting of current player by left click
+
+**v. 9.13.0 2026-07-21**
+
+* removed the analysis_plugins from BORIS repository.
+Plugins are now managed from a different repository: https://github.com/olivierfriard/BORIS_plugins
+
+* Fixed bug #983: Export events as textgrid files create empty files
+
+**v. 9.12.7 2026-07-14**
+
+* fixed bugs #965, #950, #959, #940 and #922
+
+**v. 9.12.5 2026-07-13**
+
+* fixed bug during Zoom / Pan operations with mouse
+
+**v. 9.12.4 2026-07-10**
+
+* fixed bug on plugins when time interval was set on 'User defined'
+
+**v. 9.12.1 2026-06-30**
+
+* Plugins are now in a different repository: https://github.com/olivierfriard/BORIS_plugins
+
+
+**v. 9.8.6 2026-03-09**
+
+* added possibility to display sound spectrogram and/or sound waveform for each player
+
+* improved display of sound spectrogram and waveform
+
+
 **v. 9.8.5 2026-02-04**
 
 * fixed bug in plot events function: time interval defined by user was not applied when time is displayed in seconds
@@ -291,7 +357,7 @@ Regression:
 
 **v.8.22.4 only on https://github.com/olivierfriard/BORIS/releases/tag/v8.22.4**
 
-* in geometric measurements the media or image directory path is absolute or relative 
+* in geometric measurements the media or image directory path is absolute or relative
 
 * fixed bug on copy/paste events
 
@@ -375,7 +441,7 @@ Regression:
 
 **v. 8.19 NOT YET RELEASED**
 
-* fixed bug #614 
+* fixed bug #614
 
 
 **v 8.18.1 NOT RELEASED**
@@ -405,7 +471,7 @@ and move (pan) the picture in the video using the following key combinations:
 * `CTRL` + `LEFT ARROW`
 * `CTRL` + `RIGHT ARROW`
 * `CTRL` + `UP ARROW`
-* `CTRL` + `DOWN ARROW`, 
+* `CTRL` + `DOWN ARROW`,
 
 If you have an observation with many video players you must select the player you want to zoom/pan with a left-click before.
 
@@ -621,7 +687,7 @@ If you have an observation with many video players you must select the player yo
 
 * Added BORIS project to the Export ethogram function outputs
 
-* Fixed current observed behaviors after event editing 
+* Fixed current observed behaviors after event editing
 
 
 **v. 8.7 2022-09-02**
@@ -695,12 +761,12 @@ If you have an observation with many video players you must select the player yo
 
 * fixed bug #493
 
-**v. 8.4.1 2022-05-16** 
+**v. 8.4.1 2022-05-16**
 
 * fixed bug https://github.com/olivierfriard/BORIS/issues/492
 
 
-**v. 8.4 2022-05-13** 
+**v. 8.4 2022-05-13**
 
 * added experimental latency function (for one observation)
 
@@ -879,7 +945,7 @@ If you have an observation with many video players you must select the player yo
 
 * Added new format for **behavioral sequences export**: unique sequence with subject name
 
-* Fixed bug #252 
+* Fixed bug #252
 
 
 **v. 7.9.3 2019-11-15**
@@ -908,7 +974,7 @@ If you have an observation with many video players you must select the player yo
 
 **v. 7.9 RC1 2019-10-15**
 
-* Added compact format for time budget (See Preferences > Results) 
+* Added compact format for time budget (See Preferences > Results)
 
 * Added XLS, ODS, XLSX formats for saving results of **Advanced event filtering** function
 
@@ -918,7 +984,7 @@ If you have an observation with many video players you must select the player yo
 
 
 
-**v. 7.8.4 2019-10-03** 
+**v. 7.8.4 2019-10-03**
 
 * Added the **Behavior Binary Table** format for exporting the coded events (See Analysis > Behavior Binary Table)
 
@@ -967,11 +1033,11 @@ If you have an observation with many video players you must select the player yo
 
 * Added option for live observations to **start from current time**
 
-* Fixed bug when importing behaviors from a BORIS project 
+* Fixed bug when importing behaviors from a BORIS project
 
 **v. 7.7.1 2019-06-13**
 
-* Improved the warning message before **time budget** , **plot events** and **export events** 
+* Improved the warning message before **time budget** , **plot events** and **export events**
 
 * Bug in **event editing** fixed
 
@@ -1233,7 +1299,7 @@ See https://boris.readthedocs.io/en/latest/index.html#explore-project for detail
 
 * added option for subtracting duration of selected behaviors (like "out-of-view" / "out-of-sight") from time budget analysis
 
-* fixed bug when exporting observation with certain characters in id (\\/) as textgrid 
+* fixed bug when exporting observation with certain characters in id (\\/) as textgrid
 
 **2018-09-20 v. 7.0.10**
 
@@ -1250,7 +1316,7 @@ See https://boris.readthedocs.io/en/latest/index.html#explore-project for detail
 
 **2018-09-13 v. 7.0.9**
 
-* added an events filter based on behaviors and/or subjects. Right-click on the events widget > Filter events 
+* added an events filter based on behaviors and/or subjects. Right-click on the events widget > Filter events
 
 * removed the 'Detach frame viewer' option from preferences. All widgets can be undocked and redocked.
 
@@ -1258,12 +1324,12 @@ See https://boris.readthedocs.io/en/latest/index.html#explore-project for detail
 
 
 
-**2018-09-10 v. 7.0.8** 
+**2018-09-10 v. 7.0.8**
 
 * improved **exclusion matrix**: checkboxes of an entire row can be checked or unchecked
 
 * fixed bug in **Coding pad**
- 
+
 
 **2018-09-05 v. 7.0.7**
 
@@ -1353,7 +1419,7 @@ See https://boris.readthedocs.io/en/latest/index.html#explore-project for detail
 
 * Added video rotation tool (See **Tools** > **Rotate video**): video can be rotated CW, CCW or 180°
 
-* VLC updated to v. 3 for executable versions 
+* VLC updated to v. 3 for executable versions
 
 **2018-04-25 v.6.2.4**
 
@@ -1414,27 +1480,27 @@ Type ``boris_cli --command list`` from a terminal to obtain the list of availabl
 
     check_state_events
     usage:
-    boris_cli -p PROJECT_FILE --command check_state_events 
-    
+    boris_cli -p PROJECT_FILE --command check_state_events
+
     export_events
     usage:
     boris_cli -p PROJECT_FILE --command export_events [OUTPUT_FORMAT]
     where:
     OUTPUT_FORMAT can be tsv (default), csv, xls, xlsx, ods, html
-    
+
     irr
     usage:
     boris_cli -p PROJECT_FILE -o "OBSERVATION_ID1" "OBSERVATION_ID2" --command irr [INTERVAL] [INCLUDE_MODIFIERS]
     where:
     INTERVAL in seconds (default is 1)
     INCLUDE_MODIFIERS must be true or false (default is true)
-    
+
     subtitles
     usage:
     boris_cli -p PROJECT_FILE --command subtitles [OUTPUT_DIRECTORY]
     where:
     OUTPUT_DIRECTORY is the directory where subtitles files will be saved
-    
+
     check_project_integrity
     usage:
     boris_cli -p PROJECT_FILE --command check_project_integrity
@@ -1463,7 +1529,7 @@ BORIS will warn if behaviors belong to a deleted category and will propose to re
 
 
 
-**2018-03-02 v.6.1.1** 
+**2018-03-02 v.6.1.1**
 
 * Added **View observation** feature. The coded events can be visualized and modified without the possibility to log events with keyboard or pads. The media files will not be available.
 
@@ -1471,7 +1537,7 @@ BORIS will warn if behaviors belong to a deleted category and will propose to re
 
 
 
-**2018-02-23 v.6.1 PRE-RELEASE** 
+**2018-02-23 v.6.1 PRE-RELEASE**
 
 * Added **recent project files menu**
 
@@ -1484,7 +1550,7 @@ To obtain a list of available commands:
 
 * Added bigger timer at top of the main window
 
-* Added option for exporting observations in single files for export aggregated events function 
+* Added option for exporting observations in single files for export aggregated events function
 
 * Added **XLSX format** to Ethogram export
 
@@ -1557,7 +1623,7 @@ The sampling rate can be variable.
 
 * Improved time budget function.
 
-* Time budget results: changed "-" to "NA" in duration field when behavior is defined as "state event" 
+* Time budget results: changed "-" to "NA" in duration field when behavior is defined as "state event"
 
 * Added duration value for state events in "export aggregated events" function
 
@@ -1616,7 +1682,7 @@ Bugs fixed
 
 * fixed bug after removing the last independent variable. Edit fields were not cleared
 
-* fixed bug when an old version of matplotlib is used (crash when generating spectrogram using the **Viridis** color map) 
+* fixed bug when an old version of matplotlib is used (crash when generating spectrogram using the **Viridis** color map)
 
 **2017-09-14 v.4.1.7**
 
@@ -1767,7 +1833,7 @@ Bugs fixed
 
 * Added 2 parameters for spectrogram visualisation: the *spectrogram height* (in pixel) and the *spectrogram colors map*. See *File > Preferences > Spectrogram*
 
-The available colors map are: viridis, inferno, plasma, magma, gray and YlORd. (see http://matplotlib.org/examples/color/colormaps_reference.html for details). 
+The available colors map are: viridis, inferno, plasma, magma, gray and YlORd. (see http://matplotlib.org/examples/color/colormaps_reference.html for details).
 
 * Added check function for already existing files during re-encoding / resizing of video.
 
@@ -1818,7 +1884,7 @@ The available colors map are: viridis, inferno, plasma, magma, gray and YlORd. (
 
 *2016-11-21 v. 3.1*
 
-* added "Find in events" function 
+* added "Find in events" function
 
 * added Find/Replace function for events
 
@@ -1830,7 +1896,7 @@ The available colors map are: viridis, inferno, plasma, magma, gray and YlORd. (
 
 * fixed bug in "edit selected events" for selection of one event
 
-* fixed bug in determination of START/STOP for state events with modifier(s) 
+* fixed bug in determination of START/STOP for state events with modifier(s)
 
 
 
@@ -1903,7 +1969,7 @@ image::https://github.com/olivierfriard/boris_docs/blob/master/flow_diagram_grap
 
 * fixed behaviors colors in plot events  (https://github.com/olivierfriard/BORIS/issues/50)
 
-* fixed double "cariage return" bug when exporting plain text file on Windows 
+* fixed double "cariage return" bug when exporting plain text file on Windows
 
 **2016-10-03 v. 2.995**
 
@@ -1955,7 +2021,7 @@ See **Tools -> Coding pad**
 
 **2016-06-03 v.2.98 EXPERIMENTAL**
 
-* added function for filtering behaviors in ethogram: behaviors not used in observation con be hidden 
+* added function for filtering behaviors in ethogram: behaviors not used in observation con be hidden
 * added new type of independent variable: "set of values" allow the observer to choose a value in a set of predefined values. (for example: the "meteo conditions" variable can be "rainy","sunny", "cloudy" etc)
 
 * fixed bug when exporting events in XLS format for observations with id longer than 31 characters
@@ -1968,7 +2034,7 @@ See **Tools -> Coding pad**
 * improved analysis and export functions: introduced a time interval selection to restrict analysis/export
 * added "scan sampling" function to live observation. See user guide for details
 
-* fixed bug in "Export events as Praat textgrid" 
+* fixed bug in "Export events as Praat textgrid"
 * fixed bug in export function: modifiers were not exported anymore
 * fixed bug in Subject legend in "Plot events" function
 
@@ -2286,7 +2352,7 @@ Only for the frame-by-frame mode:
 
 **2015-01-09 v.2.0 RC3**
 
-* fixed problem on visualization (diagram) when STATE events were not paired. 
+* fixed problem on visualization (diagram) when STATE events were not paired.
 * fixed problem when comments in event contain special characters (was not possible to reopen observation)
 * improved the observations counter in Observations list window (now the counter indicate the number of filtered observations)
 
@@ -2305,7 +2371,7 @@ Only for the frame-by-frame mode:
 
 * added subjects to observations filter
 * added event status (START/STOP/POINT) to "export events/tabular format" function
-* added possibility to export events (tabular and strings) from selected observations 
+* added possibility to export events (tabular and strings) from selected observations
 * modifiers are now in separated fields in exported events
 * added options to include/exclude modifiers from subtitles
 
@@ -2423,7 +2489,7 @@ Only for the frame-by-frame mode:
 
 * added independent variables to project
 * added the possibility to filter in the observations list window
-* added statistics for each modifier to time budget 
+* added statistics for each modifier to time budget
 * added track for each modifier to diagram
 * added message when events are not paired during analysis
 * added project file path to project window
@@ -2600,7 +2666,7 @@ do not more return error if the code or subject in the edited event do not more 
 **2013-02-12 v.0.11**
 
 * add "Data visualization" menu option: observations can be plotted in SVG format
-* add more functions to time budget: behaviours are now excluded when calculating the time budget 
+* add more functions to time budget: behaviours are now excluded when calculating the time budget
 
 **2013-02-11 v.0.10**
 
