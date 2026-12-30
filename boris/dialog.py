@@ -82,9 +82,9 @@ def MessageDialog(title: str, text: str, buttons: tuple) -> str:
     message = QMessageBox()
     message.setWindowTitle(title)
     message.setText(text)
-    message.setIcon(QMessageBox.Question)
+    message.setIcon(QMessageBox.Icon.Question)
     for button in buttons:
-        message.addButton(button, QMessageBox.YesRole)
+        message.addButton(button, QMessageBox.ButtonRole.YesRole)
 
     message.setWindowFlags(message.windowFlags() | Qt.WindowStaysOnTopHint)
     message.exec()
@@ -109,7 +109,7 @@ def global_error_message(exception_type, exception_value, traceback_object):
     try:
         with open(pl.Path.home() / "boris_error.log", "w") as f_error:
             f_error.write(error_text)
-    except Exception:
+    except Exception:  # noqa: BLE001
         logger.critical(f"Impossible to write to {pl.Path.home() / 'boris_error.log'}")
 
     # copy to clipboard
@@ -292,8 +292,8 @@ class get_time_widget(QWidget):
 
         self.line = QFrame(self.widget)
         self.line.setObjectName("line")
-        self.line.setFrameShape(QFrame.HLine)
-        self.line.setFrameShadow(QFrame.Sunken)
+        self.line.setFrameShape(QFrame.Shape.HLine)
+        self.line.setFrameShadow(QFrame.Shadow.Sunken)
 
         self.verticalLayout_3.addWidget(self.line)
 
@@ -443,7 +443,7 @@ class Ask_time(QDialog):
         self.pbCancel.clicked.connect(self.reject)
 
         self.hbox2 = QHBoxLayout(self)
-        self.hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        self.hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
         self.hbox2.addWidget(self.pbCancel)
         self.hbox2.addWidget(self.pbOK)
         hbox.addLayout(self.hbox2)
@@ -493,7 +493,7 @@ class Video_overlay_dialog(QDialog):
 
         hbox = QHBoxLayout()
         self.pb_browse = QPushButton("Browse", self, clicked=self.browse)
-        hbox.addItem(QSpacerItem(241, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        hbox.addItem(QSpacerItem(241, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
         hbox.addWidget(self.pb_browse)
         vlayout.addLayout(hbox)
 
@@ -641,7 +641,7 @@ class Input_dialog(QDialog):
                 self.elements[element[1]].addItems([x[0] for x in element[2]])  # take first element of tuple
                 try:
                     self.elements[element[1]].setCurrentIndex([idx for idx, x in enumerate(element[2]) if x[1] == "selected"][0])
-                except Exception:
+                except Exception:  # noqa: BLE001
                     self.elements[element[1]].setCurrentIndex(0)
                 hbox.addWidget(self.elements[element[1]])
 
@@ -693,7 +693,7 @@ class Duplicate_items(QDialog):
         Vlayout.addWidget(self.lw)
 
         hlayout = QHBoxLayout()
-        hlayout.addItem(QSpacerItem(40, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        hlayout.addItem(QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
 
         pbCancel = QPushButton("Cancel", clicked=self.reject)
         hlayout.addWidget(pbCancel)
@@ -751,7 +751,7 @@ class ChooseObservationsToImport(QDialog):
         Vlayout.addWidget(self.lw)
 
         hlayout = QHBoxLayout()
-        hlayout.addItem(QSpacerItem(241, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        hlayout.addItem(QSpacerItem(241, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
         pbCancel = QPushButton("Cancel", clicked=self.reject)
         hlayout.addWidget(pbCancel)
         pbOK = QPushButton("OK", clicked=self.accept)
@@ -921,7 +921,7 @@ class Results_dialog(QDialog):
         hbox.addWidget(self.ptText)
 
         hbox2 = QHBoxLayout()
-        hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
 
         self.pbSave = QPushButton("Save results", clicked=self.save_results)
         hbox2.addWidget(self.pbSave)
@@ -951,7 +951,7 @@ class Results_dialog(QDialog):
             try:
                 with open(file_name, "w") as f:
                     f.write(self.ptText.toPlainText())
-            except Exception:
+            except Exception:  # noqa: BLE001
                 QMessageBox.critical(self, cfg.programName, f"The file {file_name} can not be saved")
 
         else:
@@ -982,7 +982,7 @@ class Results_widget(QWidget):
         hbox.addWidget(self.ptText)
 
         hbox2 = QHBoxLayout()
-        hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
 
         self.pbSave = QPushButton("Save results", clicked=self.save_results)
         hbox2.addWidget(self.pbSave)
@@ -1008,7 +1008,7 @@ class Results_widget(QWidget):
             try:
                 with open(file_name, "w") as f:
                     f.write(self.ptText.toPlainText())
-            except Exception:
+            except Exception:  # noqa: BLE001
                 QMessageBox.critical(self, cfg.programName, f"The file {file_name} can not be saved")
 
         else:
@@ -1037,7 +1037,7 @@ class Results_dialog_exit_code(QDialog):
         hbox.addWidget(self.ptText)
 
         hbox2 = QHBoxLayout()
-        hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        hbox2.addItem(QSpacerItem(241, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum))
 
         self.pbSave = QPushButton("Save results", clicked=self.save_results)
         hbox2.addWidget(self.pbSave)
