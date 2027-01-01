@@ -19,7 +19,7 @@ I would like to thank [Daniel San Miguel](https://github.com/dsanmiguel) for his
 - Data export in common formats
 - Analysis plugins
 
-The BORIS paper has more than 3000 citations in peer-reviewed scientific publications.
+The BORIS paper has more than 3127 citations in peer-reviewed scientific publications.
 
 See the official [BORIS web site](https://www.boris.unito.it).
 
